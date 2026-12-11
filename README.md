@@ -11,6 +11,7 @@
 - [TLDR](#tldr)
 - [Konzept](#konzept)
 - [Wissenschaftliche & Technische Beratung](#wissenschaftliche--technische-beratung)
+- [System-Evaluation: Ableton Live vs. Max 9](#system-evaluation-ableton-live-vs-max-9)
 - [Arbeitspakete](#arbeitspakete)
 - [Zeitplanung & Workload](#zeitplanung--workload)
 - [Ressourcenplanung](#ressourcenplanung)
@@ -22,6 +23,7 @@
 - [Software](#software)
 - [Hardware](#hardware)
 - [Werbung](#werbung)
+- [Nächste Schritte](#nächste-schritte)
 
 ---
 
@@ -73,6 +75,20 @@ Im Rahmen der Konzeption und technischen Evaluation wurden Expertenkonsultatione
   Im direkten Austausch riet Raynaud explizit davon ab, sein eigenes Produkt *XP4Live* oder DAW-Infrastrukturen als Zwischenschicht für dieses spezifische Vorhaben zu nutzen. Er empfahl nachdrücklich, SPAT5 direkt nativ in der Max-Umgebung anzusteuern, da dies maximale Flexibilität, niedrigste Latenzen und vollständige Unabhängigkeit von Drittanbieter-Plugins bietet.
 
 Auf Basis dieser Expertenratschläge wurde die Minimal-Fallback-Lösung (Ableton Live + M4L/XP4L) verworfen und die **reine Max 9 Standalone-Architektur** als Hauptpfad definiert.
+
+## System-Evaluation: Ableton Live vs. Max 9
+
+Im Rahmen der technischen Konzeption wurde evaluiert, ob das Projekt als hybrides Setup in **Ableton Live** (mit Max-for-Live-Spatialization-Tools wie *XP4Live* oder *Envelop for Live*) oder als geschlossene **Standalone-Applikation in Max 9** mit **IRCAM SPAT5** umgesetzt werden soll.
+
+| Kriterium | Ableton Live + Spatialization Tools (M4L / XP4Live) | Max 9 Standalone + IRCAM SPAT5 |
+| :--- | :--- | :--- |
+| **Signalfluss & Latenz** | Zusätzliche DAW-Routing-Schicht und Plugin-Wrapping erhöhen die Latenz bei 100-Hz-Sensordaten | Direkte native Verarbeitung von OSC, Physik-Berechnung und DSP-Rendering in einer Umgebung |
+| **3D-Audio-Engine** | Begrenzte Bus-Strukturen in der DAW erschweren komplexes Higher-Order-Ambisonics- und 7.1.4-Routing | Native Unterstützung für HOA, VBAP 3D und binaurales Monitoring (`spat5.binaural~` / `spat5.pan~`) |
+| **Physik & Interaktion** | Eingeschränkte Möglichkeiten für gekoppelte Orbital-Simulationen und nicht-lineare Trägheitsmodelle | Volle Kontrolle durch eigene JavaScript-Physik-Engine und direkte Parameter-Kopplung |
+| **Weitergabe & Exponatbetrieb** | Erfordert kostenpflichtige DAW-Lizenzen sowie Drittanbieter-Plugins auf jedem Zielrechner | Export als autarke, lizenzfreie Standalone-Applikation für Museen und Hochschullabore |
+
+**Entscheidung:** Auf Basis der Evaluation sowie der Expertenrückmeldungen von Prof. Frank Melchior und Eric Raynaud wurde der DAW-Ansatz verworfen. **Max 9 in Kombination mit IRCAM SPAT5** bietet die geringste Latenz zwischen physischer Controller-Bewegung und akustischer Raumposition, erlaubt den nahtlosen Wechsel zwischen binauralem Kopfhörer-Monitoring und 7.1.4-Mehrkanalausgabe über Dante Virtual Soundcard und ermöglicht den eigenständigen Museumsbetrieb ohne DAW-Abhängigkeit.
+
 
 ---
 
@@ -195,7 +211,7 @@ gantt
 | --- | --- | --- |
 | Seeed Studio XIAO ESP32-C6 | Controllerboard (Wi-Fi 6, BLE 5.3) | 18,44 € |
 | Adafruit 9-DOF IMU Fusion Breakout (BNO085) | Orientierungssensorik (Quaternions, Gyro) | 38,40 € |
-| LiPo-Akku 3,7 V, 1200 mAh | Stromversorgung des Hand-Controllers | 14,11 € |
+| LiPo-Akku 3,7 V, 600 mAh | Stromversorgung des Hand-Controllers | 14,11 € |
 | ELEGOO Matte PLA Filament (Schiefergrau, 1kg) | 3D-Druck des Sputnik/Vanguard-Gehäuses | 19,15 € |
 | Audinate Dante Virtual Soundcard | Multi-Channel Audio-Routing auf Betriebssystem-Ebene | 50,00 € |
 | Cycling '74 Max 9 Lizenz | Entwicklungs- und Standalone-Export-Plattform | 199,00 € |
@@ -264,6 +280,73 @@ gantt
 - **Sputnik-Gyro-Controller:** Eigenbau-Exponat mit ESP32-C6, BNO085 9-DOF IMU, 1200 mAh LiPo-Akku und USB-C Ladeport **[AP1]**.
 - **MacBook Pro M2 Max:** Host-Rechner für die Ausführung des Max 9 Standalone-Patches.
 - **Audio-Hardware:** Dante-fähiges Audio-Interface / Digitalmischpult und 7.1.4 Lautsprecher-Array im 3D-Audio-Labor und binauralem Setup für Projektvernissage **[AP3/AP5]**.
+
+### Prototyp-Aufbau, Firmware & Akku-Anpassung
+
+Der erste funktionsfähige Hardware-Prototyp basiert auf einem **Seeed Studio XIAO ESP32-C6**, einem **Adafruit BNO085 9-DOF IMU** (angebunden über I2C an `SDA = GPIO 20` / `SCL = GPIO 19`) sowie einer Status-LED (`GPIO 18`, `NEO_RGB`) zur visuellen Rückmeldung des WLAN- und OSC-Status. Der Controller spannt einen eigenen WLAN-Access-Point (`GravitationalWAVs`) auf und streamt die Fusion-Quaternions (`/imu/quat`) mit 100 Hz per nativem OSC-1.0-UDP-Paket an Max 9.
+
+<figure>
+  <img src="images/hardwareKomponenten.JPG" alt="Einzelkomponenten des Controllers vor dem Verlöten" />
+  <br>
+  <figcaption><i>Unverlötete Hardware-Komponenten (Seeed Studio XIAO ESP32-C6, Adafruit BNO085 Breakout, Status-LED und Akku (zu groß))</i></figcaption>
+</figure>
+
+<figure>
+  <img src="images/hardwarePrototyp.JPG" alt="Aufgebauter Hardware-Prototyp mit aktiver Status-LED" />
+  <br> 
+  <figcaption><i>Funktionaler Prototyp im Betrieb mit aktiver Status-LED</i></figcaption>
+</figure>
+
+**Hardware-Iteration (Akku-Dimensionierung):** Beim Aufbau des Prototyps zeigte sich, dass der ursprünglich eingeplante **1200-mAh-LiPo-Akku** für das geplante kompakte Sputnik-Gehäuse physisch zu groß ausfällt und die Ergonomie beim Drehen in der Hand beeinträchtigt. Für die finale Gehäuse-Integration wird der Akku daher auf eine kompaktere Bauform mit **500 mAh bis 600 mAh** gewechselt.
+
+#### Firmware-Auszug (OSC-Streaming & Sensor-Auslese auf ESP32-C6)
+
+Um Compiler-Konflikte durch fehlendes klassisches Bluetooth auf dem ESP32-C6 zu umgehen, werden die OSC-Pakete direkt im Big-Endian-Format über `WiFiUDP` aufgebaut und nur bei aktiver Client-Verbindung gesendet:
+
+```cpp
+void sendOscQuat(float x, float y, float z, float w) {
+  uint8_t packet[36] = {
+    '/', 'i', 'm', 'u', '/', 'q', 'u', 'a', 't', 0, 0, 0,
+    ',', 'f', 'f', 'f', 'f', 0, 0, 0
+  };
+  writeOscFloat(packet, 20, x);
+  writeOscFloat(packet, 24, y);
+  writeOscFloat(packet, 28, z);
+  writeOscFloat(packet, 32, w);
+
+  Udp.beginPacket(OUT_IP, OUT_PORT);
+  Udp.write(packet, sizeof(packet));
+  Udp.endPacket();
+}
+```
+
+<figure>
+  <img src="images/seriellerOutput.png" alt="Aufgebauter Hardware-Prototyp mit aktiver Status-LED" />
+  <br>
+  <figcaption><i>Serielle Konsolenausgabe (115200 Baud) mit Live-Quaternion-Werten (X, Y, Z, W) bei Sensorbewegung</i></figcaption>
+</figure>
+
+### Aktueller Stand: Max 9 Patcher & IRCAM SPAT5 Integration
+
+Im ersten lauffähigen Software-Prototyp werden die eingehenden OSC-Daten (`/imu/quat`) über `[udpreceive 8000]` und `[route /imu/quat]` in Max 9 empfangen, über `[spat5.quat.toeuler]` in Euler-Winkel (Yaw, Pitch, Roll) überführt und mithilfe von `[slide]`-Filtern mit einer ersten Trägheitsglättung versehen[cite: 3, 4]. Über `[pak /source/1/aed ...]` steuern die Koordinaten in Echtzeit sowohl die 3D-Visualisierung im `[spat5.viewer]` als auch das binaurale Kopfhörer-Rendering über `[spat5.binaural~]` mit geladener KEMAR-HRTF.
+
+<figure>
+  <img src="images/max9patcher.png" alt="Max 9 Patcher mit OSC-Routing, Trägheitsfilterung, spat5.binaural~ und geöffnetem Spat Viewer" />
+  <br>
+  <figcaption><i>Platzhalter: Aktueller Max 9 Patcher im Zusammenspiel mit dem 3D-Spat-Viewer und binauraler Ausgabe</i></figcaption>
+</figure>
+
+---
+
+## Nächste Schritte
+
+Aufbauend auf dem funktionalen OSC- und SPAT5-Prototyp stehen in den kommenden Entwicklungsschritten folgende Meilensteine an:
+
+- **Physik- & Trägheits-Engine in JavaScript (`orbit_physics.js`):** Ablösung der linearen `[slide]`-Glättung durch ein vollwertiges Orbitalmechanik-Skript in Max 9. Seitliches Neigen des Controllers soll Drehimpuls auf gekoppelte Schwarze Löcher übertragen, während das Kippen nach vorne den Bahnradius zum Ereignishorizont verkürzt und über den Kepler-Effekt die Umlaufgeschwindigkeit sowie Doppler- und Filterparameter moduliert.
+- **3D-Druck & Gehäusefertigung:** Konstruktion und Druck des sputnik-inspirierten Gehäuses aus mattem PLA, abgestimmt auf das reduzierte Akku-Format (500–600 mAh) inklusive sauberer Zugänglichkeit für USB-C-Ladeport, Status-LED und Kalibrierungs-Taster.
+- **Klang- und Sample-Integration in Max 9:** Einbindung und räumliche Platzierung der gesammelten Audio-Assets:
+  - *Atmosphäre & Raumzeit-Synthese:* Kosmisches Hintergrundrauschen (*Noise of Space* / CMB), sonifiziertes Gravitationswellen-„Piepen“ (Chirp-Signale) sowie zwei im 3D-Raum kreisende Schwarze-Loch-Klangquellen.
+  - *Dokumentarische Sprach-Anker:* Integration historischer Originalaufnahmen – darunter David Reitzes bekannte Ankündigung *„We did it“* zur ersten direkten Messung von Gravitationswellen – ergänzt um kurze, räumlich fixierte Erklärungs-Samples zur Vermittlung des physikalischen Kontexts.
 
 ---
 
