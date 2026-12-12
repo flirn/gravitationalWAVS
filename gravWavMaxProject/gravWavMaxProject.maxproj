@@ -2,8 +2,8 @@
     "name": "gravWavMaxProject",
     "version": 1,
     "creationdate": 3879855043,
-    "modificationdate": 3879855043,
-    "viewrect": [ 0.0, 0.0, 300.0, 500.0 ],
+    "modificationdate": 3879864706,
+    "viewrect": [ 25.0, 114.0, 300.0, 500.0 ],
     "autoorganize": 1,
     "hideprojectwindow": 0,
     "showdependencies": 1,
@@ -15,7 +15,9 @@
                 "local": 1,
                 "toplevel": 1
             }
-        }
+        },
+        "code": {        },
+        "externals": {        }
     },
     "layout": {    },
     "searchpath": {    },
