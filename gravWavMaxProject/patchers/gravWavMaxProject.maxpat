@@ -9,8 +9,121 @@
             "modernui": 1
         },
         "classnamespace": "box",
-        "rect": [ 67.0, 106.0, 999.0, 763.0 ],
+        "rect": [ 59.0, 95.0, 1043.0, 853.0 ],
         "boxes": [
+            {
+                "box": {
+                    "id": "obj-31",
+                    "maxclass": "ezdac~",
+                    "numinlets": 2,
+                    "numoutlets": 0,
+                    "patching_rect": [ 611.9493670886075, 735.2191780821918, 45.0, 45.0 ]
+                }
+            },
+            {
+                "box": {
+                    "id": "obj-22",
+                    "maxclass": "newobj",
+                    "numinlets": 1,
+                    "numoutlets": 0,
+                    "patching_rect": [ 1005.04, 777.27, 45.0, 22.0 ],
+                    "text": "dac~ 4"
+                }
+            },
+            {
+                "box": {
+                    "channels": 1,
+                    "id": "obj-21",
+                    "lastchannelcount": 0,
+                    "maxclass": "live.gain~",
+                    "numinlets": 1,
+                    "numoutlets": 4,
+                    "outlettype": [ "signal", "", "float", "list" ],
+                    "parameter_enable": 1,
+                    "patching_rect": [ 1070.5479452054794, 674.472602739726, 48.0, 136.0 ],
+                    "saved_attribute_attributes": {
+                        "valueof": {
+                            "parameter_longname": "live.gain~[3]",
+                            "parameter_mmax": 6.0,
+                            "parameter_mmin": -70.0,
+                            "parameter_modmode": 3,
+                            "parameter_shortname": "live.gain~[3]",
+                            "parameter_type": 0,
+                            "parameter_unitstyle": 4
+                        }
+                    },
+                    "varname": "live.gain~[3]"
+                }
+            },
+            {
+                "box": {
+                    "id": "obj-16",
+                    "maxclass": "newobj",
+                    "numinlets": 2,
+                    "numoutlets": 1,
+                    "outlettype": [ "signal" ],
+                    "patching_rect": [ 801.3698630136987, 758.2191780821918, 49.0, 22.0 ],
+                    "text": "gate~ 1"
+                }
+            },
+            {
+                "box": {
+                    "id": "obj-13",
+                    "maxclass": "newobj",
+                    "numinlets": 3,
+                    "numoutlets": 1,
+                    "outlettype": [ "signal" ],
+                    "patching_rect": [ 773.2876712328767, 691.0958904109589, 88.0, 22.0 ],
+                    "text": "lores~ 100. 0.5"
+                }
+            },
+            {
+                "box": {
+                    "id": "obj-10",
+                    "maxclass": "newobj",
+                    "numinlets": 2,
+                    "numoutlets": 1,
+                    "outlettype": [ "signal" ],
+                    "patching_rect": [ 785.6164383561644, 646.5753424657535, 40.0, 22.0 ],
+                    "text": "*~ 0.5"
+                }
+            },
+            {
+                "box": {
+                    "channels": 11,
+                    "id": "obj-9",
+                    "lastchannelcount": 11,
+                    "maxclass": "mc.live.gain~",
+                    "numinlets": 1,
+                    "numoutlets": 4,
+                    "outlettype": [ "multichannelsignal", "", "float", "list" ],
+                    "parameter_enable": 1,
+                    "patching_rect": [ 1132.876712328767, 673.9726027397261, 96.0, 137.0 ],
+                    "saved_attribute_attributes": {
+                        "valueof": {
+                            "parameter_longname": "mc.live.gain~",
+                            "parameter_mmax": 6.0,
+                            "parameter_mmin": -70.0,
+                            "parameter_modmode": 3,
+                            "parameter_shortname": "mc.live.gain~",
+                            "parameter_type": 0,
+                            "parameter_unitstyle": 4
+                        }
+                    },
+                    "varname": "mc.live.gain~"
+                }
+            },
+            {
+                "box": {
+                    "id": "obj-6",
+                    "maxclass": "message",
+                    "numinlets": 2,
+                    "numoutlets": 1,
+                    "outlettype": [ "" ],
+                    "patching_rect": [ 1048.6301369863013, 834.931506849315, 35.0, 22.0 ],
+                    "text": "open"
+                }
+            },
             {
                 "box": {
                     "id": "obj-102",
@@ -1924,7 +2037,6 @@
                         ]
                     },
                     "patching_rect": [ 1013.1868131868132, 83.51648351648352, 142.0, 22.0 ],
-                    "presentation_linecount": 3,
                     "text": "p shepard_tone_textured"
                 }
             },
@@ -1967,7 +2079,7 @@
                             "modernui": 1
                         },
                         "classnamespace": "box",
-                        "rect": [ 1568.0, 127.0, 1000.0, 709.0 ],
+                        "rect": [ 2097.0, 120.0, 1000.0, 709.0 ],
                         "boxes": [
                             {
                                 "box": {
@@ -3364,7 +3476,7 @@
                     "numoutlets": 1,
                     "outlettype": [ "signal" ],
                     "patching_rect": [ 1115.3846153846152, 332.96703296703294, 40.0, 22.0 ],
-                    "text": "*~ 0.3"
+                    "text": "*~ 0.1"
                 }
             },
             {
@@ -3407,7 +3519,7 @@
                     "numinlets": 1,
                     "numoutlets": 1,
                     "outlettype": [ "" ],
-                    "patching_rect": [ 1055.6962025316454, 549.367088607595, 109.0, 22.0 ],
+                    "patching_rect": [ 1022.6027397260274, 552.054794520548, 109.0, 22.0 ],
                     "text": "prepend /dsp/mute"
                 }
             },
@@ -3418,7 +3530,7 @@
                     "numinlets": 2,
                     "numoutlets": 1,
                     "outlettype": [ "int" ],
-                    "patching_rect": [ 1055.6962025316454, 524.0506329113924, 33.0, 22.0 ],
+                    "patching_rect": [ 1022.6027397260274, 526.7123287671233, 33.0, 22.0 ],
                     "text": "== 0"
                 }
             },
@@ -3429,7 +3541,7 @@
                     "numinlets": 1,
                     "numoutlets": 1,
                     "outlettype": [ "" ],
-                    "patching_rect": [ 868.1318681318681, 536.7088607594936, 109.0, 22.0 ],
+                    "patching_rect": [ 895.0000000000001, 526.7123287671234, 109.0, 22.0 ],
                     "text": "prepend /dsp/mute"
                 }
             },
@@ -3441,7 +3553,7 @@
                     "numoutlets": 1,
                     "outlettype": [ "int" ],
                     "parameter_enable": 0,
-                    "patching_rect": [ 1003.1208791208792, 500.0, 24.0, 24.0 ]
+                    "patching_rect": [ 991.1208791208791, 476.7123287671233, 24.0, 24.0 ]
                 }
             },
             {
@@ -3450,8 +3562,8 @@
                     "maxclass": "newobj",
                     "numinlets": 1,
                     "numoutlets": 0,
-                    "patching_rect": [ 904.3956043956043, 831.5824175824175, 193.0, 22.0 ],
-                    "text": "mc.dac~ 1 2 3 4 5 6 7 8 9 10 11 12"
+                    "patching_rect": [ 1128.7671232876712, 845.2054794520548, 183.0, 22.0 ],
+                    "text": "mc.dac~ 1 2 3 5 6 7 8 9 10 11 12"
                 }
             },
             {
@@ -3505,42 +3617,16 @@
             },
             {
                 "box": {
-                    "channels": 12,
-                    "id": "obj-16",
-                    "lastchannelcount": 12,
-                    "maxclass": "mc.live.gain~",
-                    "numinlets": 1,
-                    "numoutlets": 4,
-                    "outlettype": [ "multichannelsignal", "", "float", "list" ],
-                    "parameter_enable": 1,
-                    "patching_rect": [ 1125.2747252747251, 668.0329670329671, 76.0, 139.0 ],
-                    "saved_attribute_attributes": {
-                        "valueof": {
-                            "parameter_longname": "mc.live.gain~",
-                            "parameter_mmax": 6.0,
-                            "parameter_mmin": -70.0,
-                            "parameter_modmode": 3,
-                            "parameter_shortname": "mc.live.gain~",
-                            "parameter_type": 0,
-                            "parameter_unitstyle": 4
-                        }
-                    },
-                    "varname": "mc.live.gain~"
-                }
-            },
-            {
-                "box": {
                     "id": "obj-15",
-                    "linecount": 2,
                     "maxclass": "newobj",
                     "numinlets": 1,
                     "numoutlets": 2,
                     "outlettype": [ "multichannelsignal", "" ],
-                    "patching_rect": [ 1138.4615384615383, 619.6813186813188, 465.0, 35.0 ],
+                    "patching_rect": [ 1138.4615384615383, 619.6813186813188, 501.0, 22.0 ],
                     "saved_object_attributes": {
                         "parameter_enable": 0
                     },
-                    "text": "spat5.hoa.decoder~ @order 3 @dimension 3 @outputs 12 @mc 1 @initwith \"/method allrad\""
+                    "text": "spat5.hoa.decoder~ @order 3 @dimension 3 @outputs 11 @mc 1 @initwith \"/method allrad\""
                 }
             },
             {
@@ -3551,8 +3637,8 @@
                     "numinlets": 2,
                     "numoutlets": 1,
                     "outlettype": [ "" ],
-                    "patching_rect": [ 1329.6703296703297, 442.7582417582418, 538.0, 35.0 ],
-                    "text": "/speakers/aed -30 0 2 30 0 2 0 0 2 0 -15 2 -90 0 2 90 0 2 -135 0 2 135 0 2 -45 45 2 45 45 2 -135 45 2 135 45 2"
+                    "patching_rect": [ 1200.0, 483.3333333333333, 531.0, 35.0 ],
+                    "text": "/speakers/aed -30 0 2 30 0 2 0 0 2 -90 0 2 90 0 2 -135 0 2 135 0 2 -45 45 2 45 45 2 -135 45 2 135 45 2"
                 }
             },
             {
@@ -3562,7 +3648,7 @@
                     "numinlets": 1,
                     "numoutlets": 1,
                     "outlettype": [ "bang" ],
-                    "patching_rect": [ 1404.3956043956043, 395.50549450549454, 58.0, 22.0 ],
+                    "patching_rect": [ 1275.6410256410256, 437.1794871794872, 58.0, 22.0 ],
                     "text": "loadbang"
                 }
             },
@@ -3678,6 +3764,12 @@
         "lines": [
             {
                 "patchline": {
+                    "destination": [ "obj-13", 0 ],
+                    "source": [ "obj-10", 0 ]
+                }
+            },
+            {
+                "patchline": {
                     "destination": [ "obj-20", 1 ],
                     "order": 1,
                     "source": [ "obj-101", 0 ]
@@ -3712,19 +3804,25 @@
             },
             {
                 "patchline": {
+                    "destination": [ "obj-16", 1 ],
+                    "source": [ "obj-13", 0 ]
+                }
+            },
+            {
+                "patchline": {
                     "destination": [ "obj-15", 0 ],
                     "source": [ "obj-14", 0 ]
                 }
             },
             {
                 "patchline": {
-                    "destination": [ "obj-16", 0 ],
+                    "destination": [ "obj-9", 0 ],
                     "source": [ "obj-15", 0 ]
                 }
             },
             {
                 "patchline": {
-                    "destination": [ "obj-28", 0 ],
+                    "destination": [ "obj-21", 0 ],
                     "source": [ "obj-16", 0 ]
                 }
             },
@@ -3784,6 +3882,12 @@
             },
             {
                 "patchline": {
+                    "destination": [ "obj-22", 0 ],
+                    "source": [ "obj-21", 0 ]
+                }
+            },
+            {
+                "patchline": {
                     "destination": [ "obj-26", 0 ],
                     "source": [ "obj-25", 0 ]
                 }
@@ -3804,6 +3908,13 @@
                 "patchline": {
                     "destination": [ "obj-24", 0 ],
                     "source": [ "obj-27", 0 ]
+                }
+            },
+            {
+                "patchline": {
+                    "destination": [ "obj-16", 0 ],
+                    "order": 2,
+                    "source": [ "obj-29", 0 ]
                 }
             },
             {
@@ -4004,13 +4115,35 @@
             },
             {
                 "patchline": {
-                    "destination": [ "obj-73", 0 ],
+                    "destination": [ "obj-10", 0 ],
+                    "order": 1,
                     "source": [ "obj-59", 0 ]
                 }
             },
             {
                 "patchline": {
+                    "destination": [ "obj-73", 0 ],
+                    "order": 0,
+                    "source": [ "obj-59", 0 ]
+                }
+            },
+            {
+                "patchline": {
+                    "destination": [ "obj-28", 0 ],
+                    "source": [ "obj-6", 0 ]
+                }
+            },
+            {
+                "patchline": {
+                    "destination": [ "obj-10", 0 ],
+                    "order": 1,
+                    "source": [ "obj-60", 0 ]
+                }
+            },
+            {
+                "patchline": {
                     "destination": [ "obj-73", 1 ],
+                    "order": 0,
                     "source": [ "obj-60", 0 ]
                 }
             },
@@ -4146,6 +4279,12 @@
             },
             {
                 "patchline": {
+                    "destination": [ "obj-28", 0 ],
+                    "source": [ "obj-9", 0 ]
+                }
+            },
+            {
+                "patchline": {
                     "destination": [ "obj-94", 1 ],
                     "source": [ "obj-90", 0 ]
                 }
@@ -4206,12 +4345,13 @@
             }
         ],
         "parameters": {
-            "obj-16": [ "mc.live.gain~", "mc.live.gain~", 0 ],
+            "obj-21": [ "live.gain~[3]", "live.gain~[3]", 0 ],
             "obj-27": [ "mc.live.gain~[1]", "mc.live.gain~[1]", 0 ],
             "obj-59": [ "live.gain~", "live.gain~", 0 ],
             "obj-60": [ "live.gain~[1]", "live.gain~[1]", 0 ],
             "obj-70": [ "live.dial", "live.dial", 0 ],
             "obj-77": [ "live.gain~[2]", "live.gain~[2]", 0 ],
+            "obj-9": [ "mc.live.gain~", "mc.live.gain~", 0 ],
             "parameterbanks": {
                 "0": {
                     "index": 0,

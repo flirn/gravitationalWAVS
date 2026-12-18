@@ -26,7 +26,9 @@ Adafruit_NeoPixel pixel(1, PIN_LED, NEO_RGB + NEO_KHZ800);
 
 float lastX = 0, lastY = 0, lastZ = 0, lastW = 1;
 int lastClientCount = -1;
-const float CHANGE_THRESHOLD = 0.005f; // Schwellenwert für serielle Ausgabe bei Bewegung
+unsigned long lastOscSendMs = 0;
+unsigned long lastSensorEventMs = 0;
+const float CHANGE_THRESHOLD = 0.005f;
 
 void setLedColor(uint8_t r, uint8_t g, uint8_t b) {
   pixel.setPixelColor(0, pixel.Color(r, g, b));
@@ -42,6 +44,7 @@ void writeOscFloat(uint8_t* buf, int offset, float val) {
   buf[offset + 3] = raw & 0xFF;
 }
 
+
 void sendOscQuat(float x, float y, float z, float w) {
   uint8_t packet[36] = {
     '/', 'i', 'm', 'u', '/', 'q', 'u', 'a', 't', 0, 0, 0,
@@ -52,9 +55,11 @@ void sendOscQuat(float x, float y, float z, float w) {
   writeOscFloat(packet, 28, z);
   writeOscFloat(packet, 32, w);
 
-  Udp.beginPacket(OUT_IP, OUT_PORT);
-  Udp.write(packet, sizeof(packet));
-  Udp.endPacket();
+
+  if (Udp.beginPacket(OUT_IP, OUT_PORT)) {
+    Udp.write(packet, sizeof(packet));
+    Udp.endPacket();
+  }
 }
 
 void sendOscReset() {
@@ -63,14 +68,29 @@ void sendOscReset() {
     ',', 'i', 0, 0,
     0, 0, 0, 1
   };
-  Udp.beginPacket(OUT_IP, OUT_PORT);
-  Udp.write(packet, sizeof(packet));
-  Udp.endPacket();
+  if (Udp.beginPacket(OUT_IP, OUT_PORT)) {
+    Udp.write(packet, sizeof(packet));
+    Udp.endPacket();
+  }
+}
+
+bool initBNO085() {
+  Wire.end();
+  delay(20);
+  Wire.begin(PIN_SDA, PIN_SCL);
+  Wire.setClock(100000);  // 100 kHz Standard-I2C für maximale Stabilität
+  Wire.setTimeOut(100);   // 100 ms Timeout für BNO085 Clock-Stretching
+
+  if (!bno08x.begin_I2C()) {
+    return false;
+  }
+  // 20000 us = 50 Hz (halbierte I2C- und WLAN-Last, flüssig genug für Audio)
+  return bno08x.enableReport(SH2_GAME_ROTATION_VECTOR, 20000);
 }
 
 void setup() {
   Serial.begin(115200);
-  delay(1500);
+  delay(1000);
   Serial.println("\n--- GRAVITATIONAL WAVs Controller Boot ---");
 
   pixel.begin();
@@ -79,8 +99,14 @@ void setup() {
 
   pinMode(PIN_BTN, INPUT_PULLUP);
 
-  Wire.begin(PIN_SDA, PIN_SCL);
-  if (!bno08x.begin_I2C()) {
+  // 1. ZUERST WLAN komplett starten und Sendeleistung begrenzen (verhindert 3.3V-Einbruch)
+  WiFi.softAP(AP_SSID, AP_PASS);
+  WiFi.setTxPower(WIFI_POWER_11dBm); // reicht für den Raum & senkt Stromspitzen deutlich
+  Udp.begin(LOCAL_PORT);
+  delay(500); // WLAN-Stack stabilisieren lassen
+
+  // 2. ERST JETZT BNO085 starten
+  if (!initBNO085()) {
     Serial.println("[FEHLER] BNO085 nicht gefunden! Verkabelung pruefen.");
     while (1) {
       setLedColor(255, 0, 0);
@@ -89,23 +115,16 @@ void setup() {
       delay(250);
     }
   }
+  lastSensorEventMs = millis();
   Serial.println("[OK] BNO085 IMU verbunden.");
-
-  bno08x.enableReport(SH2_GAME_ROTATION_VECTOR, 10000);
-
-  WiFi.softAP(AP_SSID, AP_PASS);
-  Udp.begin(LOCAL_PORT);
-
   Serial.print("[OK] WLAN-Hotspot aktiv: ");
   Serial.println(AP_SSID);
-  Serial.println("[INFO] Warte auf WLAN-Verbindung (LED = Orange)...");
-  Serial.println("[INFO] Bewege den Sensor, um Werte anzuzeigen:\n");
+  Serial.println("[INFO] Warte auf WLAN-Verbindung (LED = Orange)...\n");
 }
 
 void loop() {
   int clients = WiFi.softAPgetStationNum();
 
-  // Status-LED und Meldung nur wechseln, wenn sich der Verbindungsstatus ändert
   if (clients != lastClientCount) {
     lastClientCount = clients;
     if (clients > 0) {
@@ -126,19 +145,34 @@ void loop() {
     setLedColor(clients > 0 ? 0 : 255, clients > 0 ? 180 : 60, clients > 0 ? 255 : 0);
   }
 
+  // Wenn der BNO085 durch einen kurzen Spannungszucker resettet wurde -> Report neu aktivieren
+  if (bno08x.wasReset()) {
+    Serial.println("[WARNUNG] BNO085 Reset erkannt -> Report neu aktivieren...");
+    bno08x.enableReport(SH2_GAME_ROTATION_VECTOR, 20000);
+  }
+
   // Sensordaten abrufen
   if (bno08x.getSensorEvent(&sensorValue)) {
+    lastSensorEventMs = millis();
+
     if (sensorValue.sensorId == SH2_GAME_ROTATION_VECTOR) {
       float qx = sensorValue.un.gameRotationVector.i;
       float qy = sensorValue.un.gameRotationVector.j;
       float qz = sensorValue.un.gameRotationVector.k;
       float qw = sensorValue.un.gameRotationVector.real;
 
-      if (clients > 0) {
-        sendOscQuat(qx, qy, qz, qw);
+      // Defekte Null-Pakete (Error 264) niemals an Max/MSP senden
+      float norm = qw*qw + qx*qx + qy*qy + qz*qz;
+      if (norm < 0.9f || norm > 1.1f) {
+        return;
       }
 
-      // Serielle Ausgabe 
+      // Maximal alle 20 ms senden (50 Hz) -> verhindert NetworkUdp Error 12
+      if (clients > 0 && (millis() - lastOscSendMs >= 20)) {
+        lastOscSendMs = millis();
+        sendOscQuat(qx, qy, qz, qw); // W zuletzt für spat5.quat.toeuler!
+      }
+
       if (fabs(qx - lastX) > CHANGE_THRESHOLD ||
           fabs(qy - lastY) > CHANGE_THRESHOLD ||
           fabs(qz - lastZ) > CHANGE_THRESHOLD ||
@@ -148,9 +182,16 @@ void loop() {
         lastZ = qz;
         lastW = qw;
 
-        Serial.printf("Quat -> X: %6.3f  Y: %6.3f  Z: %6.3f  W: %6.3f\n",
-                      qx, qy, qz, qw);
+        Serial.printf("Quat -> W: %6.3f  X: %6.3f  Y: %6.3f  Z: %6.3f\n",
+                      qw, qx, qy, qz);
       }
     }
+  }
+
+  // Watchdog: Falls länger als 500 ms kein gültiges Paket kam (I2C-Hänger) -> Bus selbst heilen
+  if (millis() - lastSensorEventMs > 500) {
+    Serial.println("[WARNUNG] I2C-Timeout -> BNO085 wird neu gestartet...");
+    initBNO085();
+    lastSensorEventMs = millis();
   }
 }
